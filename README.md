@@ -1,0 +1,131 @@
+# TinyFlash
+
+A lightweight flashcard application with spaced repetition (SM-2 algorithm), built with Tauri.
+
+## Features
+
+- **Spaced Repetition**: SM-2 algorithm (same as Anki) for optimal memory retention
+- **Keyboard Shortcuts**: Full keyboard navigation
+- **CSV Import**: Import flashcards from CSV files
+- **CRUD Operations**: Add, review, list, and delete cards
+- **Data Persistence**: Cards stored locally in JSON format
+- **Cross-Platform**: Runs on Windows, macOS, and Linux
+
+## Keyboard Shortcuts
+
+| Key | Action |
+|-----|--------|
+| `R` | Start review |
+| `A` | Add new card |
+| `L` | List all cards |
+| `I` | Import CSV |
+| `Space` | Reveal card answer (in review) |
+| `1-4` | Rate card (Again/Hard/Good/Easy) |
+| `ESC` / `←` | Go back |
+
+## Data Storage
+
+Cards are stored locally at:
+- **Linux**: `~/.local/share/tinyflash-app/cards.json`
+- **macOS**: `~/Library/Application Support/tinyflash-app/cards.json`
+- **Windows**: `%LOCALAPPDATA%\tinyflash-app\cards.json`
+
+## CSV Format
+
+Import CSV files with two columns (no header):
+```
+question,answer
+What is Go?,A programming language created by Google.
+What is Tauri?,A framework for building desktop apps.
+```
+
+## Building from Source
+
+### Prerequisites
+
+- [Rust](https://rustup.rs/) (latest stable)
+- [Node.js](https://nodejs.org/) (v18+)
+- Platform-specific build tools:
+  - **Linux**: `sudo apt install libwebkit2gtk-4.1-dev libgtk-4.1-dev libadwaita-1-dev` (Ubuntu/Debian) or `sudo pacman -S webkit2gtk-4.1 gtk4 libadwaita` (Arch)
+  - **macOS**: Xcode Command Line Tools
+  - **Windows**: Visual Studio Build Tools
+
+### Build Commands
+
+```bash
+# Install dependencies
+npm install
+
+# Development mode
+npm run tauri dev
+
+# Production build
+npm run tauri build
+```
+
+The executable will be at `src-tauri/target/release/tinyflash-app`.
+
+## Platform-Specific Build Instructions
+
+### Arch Linux
+
+```bash
+# Install dependencies
+sudo pacman -S webkit2gtk-4.1 gtk4 libadwaita rustup
+
+# Initialize Rust (if not done)
+rustup default stable
+
+# Build
+npm install
+npm run tauri build
+```
+
+### Ubuntu/Debian
+
+```bash
+# Install dependencies
+sudo apt update
+sudo apt install libwebkit2gtk-4.1-dev libgtk-4.1-dev libadwaita-1-dev build-essential curl
+
+# Install Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.cargo/env
+
+# Build
+npm install
+npm run tauri build
+```
+
+### macOS
+
+```bash
+# Install Xcode Command Line Tools (if needed)
+xcode-select --install
+
+# Install Rust
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source ~/.cargo/env
+
+# Build
+npm install
+npm run tauri build
+```
+
+### Windows
+
+1. Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with "Desktop development with C++"
+2. Install [Rust](https://rustup.rs/)
+3. Open Developer Command Prompt or PowerShell
+4. Build:
+
+```powershell
+npm install
+npm run tauri build
+```
+
+The executable will be at `src-tauri\target\release\tinyflash-app.exe`.
+
+## License
+
+MIT
