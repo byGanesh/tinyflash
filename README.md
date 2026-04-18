@@ -8,7 +8,7 @@ A lightweight flashcard application with spaced repetition (SM-2 algorithm), bui
 - **Keyboard Shortcuts**: Full keyboard navigation
 - **CSV Import**: Import flashcards from CSV files
 - **CRUD Operations**: Add, review, list, and delete cards
-- **Data Persistence**: Cards stored locally in JSON format
+- **Data Persistence**: Cards stored locally in SQLite database
 - **Cross-Platform**: Runs on Windows, macOS, and Linux
 
 ## Keyboard Shortcuts
@@ -25,10 +25,12 @@ A lightweight flashcard application with spaced repetition (SM-2 algorithm), bui
 
 ## Data Storage
 
-Cards are stored locally at:
-- **Linux**: `~/.local/share/tinyflash-app/cards.json`
-- **macOS**: `~/Library/Application Support/tinyflash-app/cards.json`
-- **Windows**: `%LOCALAPPDATA%\tinyflash-app\cards.json`
+Cards are stored locally in a SQLite database:
+- **Linux**: `~/.local/share/tinyflash-app/cards.db`
+- **macOS**: `~/Library/Application Support/tinyflash-app/cards.db`
+- **Windows**: `%LOCALAPPDATA%\tinyflash-app\cards.db`
+
+On first launch, if an old `cards.json` file exists, it will be automatically migrated to SQLite.
 
 ## CSV Format
 

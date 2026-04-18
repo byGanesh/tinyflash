@@ -1,8 +1,6 @@
 use chrono::{DateTime, Duration, Utc};
 use serde::{Deserialize, Serialize};
-use std::fs;
 use std::path::PathBuf;
-use tauri::Manager;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Card {
@@ -70,38 +68,100 @@ fn schedule_card(card: &mut Card, rating: Rating) {
     card.due_date = Utc::now() + Duration::days(card.interval as i64);
 }
 
-fn get_data_path() -> PathBuf {
+fn get_db_path() -> PathBuf {
     let app_data = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
     let app_dir = app_data.join("tinyflash-app");
-    fs::create_dir_all(&app_dir).ok();
+    std::fs::create_dir_all(&app_dir).ok();
+    app_dir.join("cards.db")
+}
+
+fn get_json_path() -> PathBuf {
+    let app_data = dirs::data_local_dir().unwrap_or_else(|| PathBuf::from("."));
+    let app_dir = app_data.join("tinyflash-app");
     app_dir.join("cards.json")
 }
 
-fn load_cards() -> Vec<Card> {
-    let path = get_data_path();
-    if !path.exists() {
-        return Vec::new();
+fn init_db() -> Result<rusqlite::Connection, String> {
+    let conn = rusqlite::Connection::open(&get_db_path()).map_err(|e| e.to_string())?;
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS cards (
+            id INTEGER PRIMARY KEY,
+            front TEXT NOT NULL,
+            back TEXT NOT NULL,
+            interval INTEGER NOT NULL,
+            ease_factor REAL NOT NULL,
+            due_date TEXT NOT NULL
+        )",
+        [],
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(conn)
+}
+
+fn migrate_from_json() -> Result<(), String> {
+    let json_path = get_json_path();
+    if !json_path.exists() {
+        return Ok(());
     }
-    match fs::read_to_string(&path) {
-        Ok(content) => serde_json::from_str(&content).unwrap_or_default(),
-        Err(_) => Vec::new(),
+    let content = std::fs::read_to_string(&json_path).map_err(|e| e.to_string())?;
+    let cards: Vec<Card> = serde_json::from_str(&content).map_err(|e| e.to_string())?;
+    let conn = init_db()?;
+    for card in cards {
+        conn.execute(
+            "INSERT INTO cards (id, front, back, interval, ease_factor, due_date) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            rusqlite::params![card.id, card.front, card.back, card.interval, card.ease_factor, card.due_date.to_rfc3339()],
+        ).map_err(|e| e.to_string())?;
     }
+    std::fs::remove_file(json_path).ok();
+    Ok(())
+}
+
+fn load_cards() -> Result<Vec<Card>, String> {
+    let conn = init_db()?;
+    let mut stmt = conn
+        .prepare("SELECT id, front, back, interval, ease_factor, due_date FROM cards")
+        .map_err(|e| e.to_string())?;
+    let cards = stmt
+        .query_map([], |row| {
+            let due_str: String = row.get(5)?;
+            let due_date = DateTime::parse_from_rfc3339(&due_str)
+                .map(|dt| dt.with_timezone(&Utc))
+                .unwrap_or_else(|_| Utc::now());
+            Ok(Card {
+                id: row.get(0)?,
+                front: row.get(1)?,
+                back: row.get(2)?,
+                interval: row.get(3)?,
+                ease_factor: row.get(4)?,
+                due_date,
+            })
+        })
+        .map_err(|e| e.to_string())?
+        .filter_map(|r| r.ok())
+        .collect();
+    Ok(cards)
 }
 
 fn save_cards(cards: &[Card]) -> Result<(), String> {
-    let path = get_data_path();
-    let content = serde_json::to_string_pretty(cards).map_err(|e| e.to_string())?;
-    fs::write(path, content).map_err(|e| e.to_string())
+    let conn = init_db()?;
+    conn.execute("DELETE FROM cards", []).map_err(|e| e.to_string())?;
+    for card in cards {
+        conn.execute(
+            "INSERT INTO cards (id, front, back, interval, ease_factor, due_date) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+            rusqlite::params![card.id, card.front, card.back, card.interval, card.ease_factor, card.due_date.to_rfc3339()],
+        ).map_err(|e| e.to_string())?;
+    }
+    Ok(())
 }
 
 #[tauri::command]
 fn get_cards() -> Vec<Card> {
-    load_cards()
+    load_cards().unwrap_or_default()
 }
 
 #[tauri::command]
 fn add_card(front: String, back: String) -> Result<Card, String> {
-    let mut cards = load_cards();
+    let mut cards = load_cards()?;
     let id = cards.iter().map(|c| c.id).max().unwrap_or(0) + 1;
     let card = Card::new(id, front, back);
     cards.push(card.clone());
@@ -111,14 +171,14 @@ fn add_card(front: String, back: String) -> Result<Card, String> {
 
 #[tauri::command]
 fn delete_card(id: u64) -> Result<(), String> {
-    let mut cards = load_cards();
+    let mut cards = load_cards()?;
     cards.retain(|c| c.id != id);
     save_cards(&cards)
 }
 
 #[tauri::command]
 fn rate_card(id: u64, rating: u8) -> Result<Card, String> {
-    let mut cards = load_cards();
+    let mut cards = load_cards()?;
     let card = cards
         .iter_mut()
         .find(|c| c.id == id)
@@ -132,7 +192,7 @@ fn rate_card(id: u64, rating: u8) -> Result<Card, String> {
         _ => return Err("Invalid rating".to_string()),
     };
 
-    schedule_card(card, rating.clone());
+    schedule_card(card, rating);
     let updated = card.clone();
     save_cards(&cards)?;
     Ok(updated)
@@ -140,7 +200,7 @@ fn rate_card(id: u64, rating: u8) -> Result<Card, String> {
 
 #[tauri::command]
 fn import_csv(path: String) -> Result<Vec<Card>, String> {
-    let mut cards = load_cards();
+    let mut cards = load_cards()?;
     let mut reader = csv::ReaderBuilder::new()
         .has_headers(false)
         .from_path(&path)
@@ -164,14 +224,20 @@ fn import_csv(path: String) -> Result<Vec<Card>, String> {
 
 #[tauri::command]
 fn get_due_cards() -> Vec<Card> {
-    load_cards().into_iter().filter(|c| c.is_due()).collect()
+    load_cards()
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|c| c.is_due())
+        .collect()
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    migrate_from_json().ok();
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_sql::Builder::default().build())
         .invoke_handler(tauri::generate_handler![
             get_cards,
             add_card,
