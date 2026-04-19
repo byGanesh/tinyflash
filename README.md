@@ -1,6 +1,6 @@
 # TinyFlash
 
-A lightweight flashcard application with spaced repetition (SM-2 algorithm), built with Tauri.
+A lightweight flashcard application with spaced repetition (SM-2 algorithm), built with Tauri in Rust.
 
 ## Features
 
@@ -9,6 +9,7 @@ A lightweight flashcard application with spaced repetition (SM-2 algorithm), bui
 - **CSV Import**: Import flashcards from CSV files
 - **CRUD Operations**: Add, review, list, and delete cards
 - **Data Persistence**: Cards stored locally in SQLite database
+- **Markdown + LaTeX Support**: Render cards with Markdown and LaTeX math formulas
 - **Cross-Platform**: Runs on Windows, macOS, and Linux
 
 ## Keyboard Shortcuts
@@ -40,6 +41,30 @@ question,answer
 What is Go?,A programming language created by Google.
 What is Tauri?,A framework for building desktop apps.
 ```
+
+## Markdown + LaTeX Support
+
+Cards support both Markdown formatting and LaTeX math formulas:
+
+### Markdown
+
+- **Bold**: `**text**`
+- *Italic*: `*text*`
+- `Code`: `` `code` ``
+- Lists, blockquotes, and more
+
+### LaTeX Math
+
+- Inline math: `$E = mc^2$` renders as E = mc²
+- Block math: `$$\int_0^\infty e^{-x^2} dx$$` renders as centered block equation
+
+Example card:
+```
+Front: What is the quadratic formula?
+Back: $$x = \frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$$
+```
+
+Note: The text input remains a plain text field - no preview is shown while creating cards. Rendering is applied when reviewing.
 
 ## Building from Source
 
