@@ -12,6 +12,7 @@ A lightweight flashcard application with spaced repetition (SM-2 algorithm), bui
 - **CRUD Operations**: Add, review, list, and delete cards
 - **Data Persistence**: Cards stored locally in SQLite database
 - **Markdown + LaTeX Support**: Render cards with Markdown and LaTeX math formulas
+- **Dark/Light Mode**: Toggle between dark and light themes
 - **Cross-Platform**: Runs on Windows, macOS, and Linux
 
 ## Keyboard Shortcuts

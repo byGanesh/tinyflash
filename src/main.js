@@ -33,7 +33,8 @@ const elements = {
   addCardBtn: document.getElementById('addCardBtn'),
   listCardBtn: document.getElementById('listCardBtn'),
   importCsvBtn: document.getElementById('importCsvBtn'),
-  revealBtn: document.getElementById('revealBtn')
+  revealBtn: document.getElementById('revealBtn'),
+  themeToggle: document.getElementById('themeToggle')
 };
 
 function renderMathContent(text) {
@@ -341,7 +342,22 @@ document.querySelectorAll('.rating-btn').forEach(btn => {
   });
 });
 
+elements.themeToggle.addEventListener('click', () => {
+  const currentTheme = document.documentElement.getAttribute('data-theme');
+  const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', newTheme);
+  localStorage.setItem('theme', newTheme);
+});
+
+function initTheme() {
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme) {
+    document.documentElement.setAttribute('data-theme', savedTheme);
+  }
+}
+
 window.addEventListener('DOMContentLoaded', async () => {
+  initTheme();
   await loadCards();
   showView('home');
 });

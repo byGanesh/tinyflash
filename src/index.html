@@ -1,110 +1,137 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TinyFlash</title>
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
-</head>
-<body>
-  <div id="app">
-    <header class="header">
-      <div class="title">TinyFlash</div>
-      <div class="stats">
-        <span id="totalCount">0 cards</span>
-        <span class="dot"></span>
-        <span id="dueCount">0 due</span>
-      </div>
-    </header>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>TinyFlash</title>
+        <link rel="stylesheet" href="styles.css" />
+        <link
+            rel="stylesheet"
+            href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"
+        />
+    </head>
+    <body>
+        <div id="app">
+            <header class="header">
+                <div class="title">TinyFlash</div>
+                <div class="header-right">
+                    <button
+                        class="theme-toggle"
+                        id="themeToggle"
+                        title="Toggle theme"
+                    >
+                        <span class="theme-icon">◐</span>
+                    </button>
+                    <div class="stats">
+                        <span id="totalCount">0 cards</span>
+                        <span class="dot"></span>
+                        <span id="dueCount">0 due</span>
+                    </div>
+                </div>
+            </header>
 
-    <main id="main" class="main">
-      <div id="homeView" class="view">
-        <div class="home-content">
-          <h1 class="hero">Flashcards</h1>
-          <div class="hero-sub">Spaced repetition, simplified</div>
-          <div class="actions">
-            <button class="btn-primary" id="startReviewBtn">
-              <span class="key">R</span> Review
-            </button>
-            <button class="btn-primary" id="addCardBtn">
-              <span class="key">A</span> Add
-            </button>
-            <button class="btn-primary" id="listCardBtn">
-              <span class="key">L</span> List All
-            </button>
-            <button class="btn-secondary" id="importCsvBtn">
-              <span class="key">I</span> Import CSV
-            </button>
-          </div>
+            <main id="main" class="main">
+                <div id="homeView" class="view">
+                    <div class="home-content">
+                        <h1 class="hero">Flashcards</h1>
+                        <div class="hero-sub">
+                            Spaced repetition, simplified
+                        </div>
+                        <div class="actions">
+                            <button class="btn-primary" id="startReviewBtn">
+                                <span class="key">R</span> Review
+                            </button>
+                            <button class="btn-primary" id="addCardBtn">
+                                <span class="key">A</span> Add
+                            </button>
+                            <button class="btn-primary" id="listCardBtn">
+                                <span class="key">L</span> List All
+                            </button>
+                            <button class="btn-secondary" id="importCsvBtn">
+                                <span class="key">I</span> Import CSV
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="addView" class="view hidden">
+                    <div class="card-form">
+                        <div class="form-progress">
+                            <span id="formStep">Front</span>
+                        </div>
+                        <div class="form-field">
+                            <label id="formLabel">Front</label>
+                            <textarea
+                                id="cardInput"
+                                placeholder="Enter card text..."
+                            ></textarea>
+                        </div>
+                        <div class="form-hint">
+                            Press ENTER to continue · ESC to cancel
+                        </div>
+                    </div>
+                </div>
+
+                <div id="reviewView" class="view hidden">
+                    <div class="review-content">
+                        <div class="review-progress">
+                            <span id="reviewProgress">1 / 5</span>
+                        </div>
+                        <div class="review-card">
+                            <div class="card-side" id="cardSide">Front</div>
+                            <div class="card-text" id="cardText"></div>
+                            <div
+                                class="card-text-rendered hidden"
+                                id="cardTextRendered"
+                            ></div>
+                        </div>
+                        <div class="review-actions" id="revealActions">
+                            <button class="btn-large" id="revealBtn">
+                                Press SPACE to reveal
+                            </button>
+                        </div>
+                        <div class="rating-actions hidden" id="ratingActions">
+                            <button class="rating-btn" data-rating="1">
+                                <span class="rating-key">1</span>
+                                <span class="rating-label">Again</span>
+                            </button>
+                            <button class="rating-btn" data-rating="2">
+                                <span class="rating-key">2</span>
+                                <span class="rating-label">Hard</span>
+                            </button>
+                            <button class="rating-btn" data-rating="3">
+                                <span class="rating-key">3</span>
+                                <span class="rating-label">Good</span>
+                            </button>
+                            <button class="rating-btn" data-rating="4">
+                                <span class="rating-key">4</span>
+                                <span class="rating-label">Easy</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="listView" class="view hidden">
+                    <div class="list-header">
+                        <h2>All Cards</h2>
+                    </div>
+                    <div class="card-list" id="cardList"></div>
+                    <div
+                        class="card-list-rendered hidden"
+                        id="cardListRendered"
+                    ></div>
+                </div>
+            </main>
+
+            <footer class="footer">
+                <div class="shortcuts">
+                    <span class="shortcut"><kbd>ESC</kbd> back</span>
+                    <span class="shortcut" id="footerShortcut"></span>
+                </div>
+            </footer>
         </div>
-      </div>
-
-      <div id="addView" class="view hidden">
-        <div class="card-form">
-          <div class="form-progress">
-            <span id="formStep">Front</span>
-          </div>
-          <div class="form-field">
-            <label id="formLabel">Front</label>
-            <textarea id="cardInput" placeholder="Enter card text..."></textarea>
-          </div>
-          <div class="form-hint">Press ENTER to continue · ESC to cancel</div>
-        </div>
-      </div>
-
-      <div id="reviewView" class="view hidden">
-        <div class="review-content">
-          <div class="review-progress">
-            <span id="reviewProgress">1 / 5</span>
-          </div>
-          <div class="review-card">
-            <div class="card-side" id="cardSide">Front</div>
-            <div class="card-text" id="cardText"></div>
-            <div class="card-text-rendered hidden" id="cardTextRendered"></div>
-          </div>
-          <div class="review-actions" id="revealActions">
-            <button class="btn-large" id="revealBtn">Press SPACE to reveal</button>
-          </div>
-          <div class="rating-actions hidden" id="ratingActions">
-            <button class="rating-btn" data-rating="1">
-              <span class="rating-key">1</span>
-              <span class="rating-label">Again</span>
-            </button>
-            <button class="rating-btn" data-rating="2">
-              <span class="rating-key">2</span>
-              <span class="rating-label">Hard</span>
-            </button>
-            <button class="rating-btn" data-rating="3">
-              <span class="rating-key">3</span>
-              <span class="rating-label">Good</span>
-            </button>
-            <button class="rating-btn" data-rating="4">
-              <span class="rating-key">4</span>
-              <span class="rating-label">Easy</span>
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div id="listView" class="view hidden">
-        <div class="list-header">
-          <h2>All Cards</h2>
-        </div>
-        <div class="card-list" id="cardList"></div>
-        <div class="card-list-rendered hidden" id="cardListRendered"></div>
-      </div>
-    </main>
-
-    <footer class="footer">
-      <div class="shortcuts">
-        <span class="shortcut"><kbd>ESC</kbd> back</span>
-        <span class="shortcut" id="footerShortcut"></span>
-      </div>
-    </footer>
-  </div>
-  <script type="module" src="main.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
-</body>
+        <script type="module" src="main.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    </body>
 </html>
