@@ -23,6 +23,7 @@ const elements = {
   cardInput: document.getElementById('cardInput'),
   cardSide: document.getElementById('cardSide'),
   cardText: document.getElementById('cardText'),
+  cardTextRendered: document.getElementById('cardTextRendered'),
   reviewProgress: document.getElementById('reviewProgress'),
   revealActions: document.getElementById('revealActions'),
   ratingActions: document.getElementById('ratingActions'),
@@ -34,6 +35,40 @@ const elements = {
   importCsvBtn: document.getElementById('importCsvBtn'),
   revealBtn: document.getElementById('revealBtn')
 };
+
+function renderMathContent(text) {
+  const tempDiv = document.createElement('div');
+  tempDiv.textContent = text;
+  let content = tempDiv.innerHTML;
+
+  content = content.replace(/\$\$([^$]+)\$\$/g, (match, math) => {
+    try {
+      return katex.renderToString(math.trim(), { displayMode: true, throwOnError: false });
+    } catch (e) {
+      return match;
+    }
+  });
+
+  content = content.replace(/\$([^$\n]+)\$/g, (match, math) => {
+    try {
+      return katex.renderToString(math.trim(), { displayMode: false, throwOnError: false });
+    } catch (e) {
+      return match;
+    }
+  });
+
+  return content;
+}
+
+function renderMarkdownLatex(text) {
+  let content = text;
+
+  content = renderMathContent(content);
+
+  content = marked.parse(content, { breaks: true });
+
+  return content;
+}
 
 function showView(viewName) {
   state.view = viewName;
@@ -110,16 +145,22 @@ function renderReviewCard() {
   if (!card) return;
 
   elements.reviewProgress.textContent = `${state.currentIndex + 1} / ${state.dueCards.length}`;
-  
+
+  const frontHtml = renderMarkdownLatex(card.front);
+  const backHtml = renderMarkdownLatex(card.back);
+
+  elements.cardText.classList.add('hidden');
+  elements.cardTextRendered.classList.remove('hidden');
+
   if (state.isRevealed) {
     elements.cardSide.textContent = 'Back';
-    elements.cardText.textContent = card.back;
+    elements.cardTextRendered.innerHTML = backHtml;
     elements.revealActions.classList.add('hidden');
     elements.ratingActions.classList.remove('hidden');
     elements.footerShortcut.innerHTML = '<kbd>1</kbd> Again · <kbd>2</kbd> Hard · <kbd>3</kbd> Good · <kbd>4</kbd> Easy';
   } else {
     elements.cardSide.textContent = 'Front';
-    elements.cardText.textContent = card.front;
+    elements.cardTextRendered.innerHTML = frontHtml;
     elements.revealActions.classList.remove('hidden');
     elements.ratingActions.classList.add('hidden');
     elements.footerShortcut.innerHTML = '<kbd>SPACE</kbd> reveal · <kbd>ESC</kbd> exit';
@@ -159,6 +200,10 @@ function renderCardList() {
       <div class="list-card-content">
         <div class="list-card-front">${escapeHtml(card.front)}</div>
         <div class="list-card-back">${escapeHtml(card.back)}</div>
+      </div>
+      <div class="list-card-content-rendered">
+        <div class="list-card-front-rendered">${renderMarkdownLatex(card.front)}</div>
+        <div class="list-card-back-rendered">${renderMarkdownLatex(card.back)}</div>
       </div>
       <button class="list-card-delete" data-id="${card.id}">Delete</button>
     </div>
