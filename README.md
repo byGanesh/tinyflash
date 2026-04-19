@@ -2,6 +2,8 @@
 
 A lightweight flashcard application with spaced repetition (SM-2 algorithm), built with Tauri in Rust.
 
+![Screenshot](screenshot.png)
+
 ## Features
 
 - **Spaced Repetition**: SM-2 algorithm (same as Anki) for optimal memory retention
