@@ -3,6 +3,7 @@
 A lightweight flashcard application with spaced repetition (SM-2 algorithm), built with Tauri in Rust.
 
 ![Screenshot](screenshot.png)
+![Screenshot Light](ss_light.png)
 
 ## Features
 
@@ -110,6 +111,39 @@ rustup default stable
 npm install
 npm run tauri build
 ```
+
+### Creating Desktop Shortcut (Linux)
+
+To create a desktop shortcut for the application:
+
+1. Create a `.desktop` file in `~/.local/share/applications/`:
+```bash
+nano ~/.local/share/applications/tinyflash-app.desktop
+```
+
+2. Add the following content:
+```desktop
+[Desktop Entry]
+Name=TinyFlash
+Comment=Flashcard app with spaced repetition
+Exec=/path/to/tinyflash-app
+Icon=/path/to/tinyflash-app.png
+Terminal=false
+Type=Application
+Categories=Education;
+```
+
+3. Make it executable:
+```bash
+chmod +x ~/.local/share/applications/tinyflash-app.desktop
+```
+
+4. For desktop environments like GNOME or KDE, copy to desktop:
+```bash
+cp ~/.local/share/applications/tinyflash-app.desktop ~/Desktop/
+```
+
+Note: For a Tauri app, the executable path is typically `src-tauri/target/release/tinyflash-app` from the project root.
 
 ### Ubuntu/Debian
 
